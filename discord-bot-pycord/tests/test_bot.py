@@ -11,12 +11,26 @@ def test_build_bot_loads_all_cogs(monkeypatch: pytest.MonkeyPatch) -> None:
     bot = build_bot(settings)
 
     assert bot.settings is settings
+    # One entry per cog the rendered project actually contains: a feature that
+    # is off never has its cog file rendered, so it must not be expected here.
     assert set(bot.cogs) == {
-        "GuildSettings",
-        "Admin",
-        "Moderation",
-        "Welcome",
-        "CustomCommands",
-        "Music",
         "Utility",
+        # tpl:if settings
+        "GuildSettings",
+        # tpl:endif
+        # tpl:if admin
+        "Admin",
+        # tpl:endif
+        # tpl:if moderation
+        "Moderation",
+        # tpl:endif
+        # tpl:if welcome
+        "Welcome",
+        # tpl:endif
+        # tpl:if custom_commands
+        "CustomCommands",
+        # tpl:endif
+        # tpl:if music
+        "Music",
+        # tpl:endif
     }
