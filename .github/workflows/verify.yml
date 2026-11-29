@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        form: [fastapi-service, cli-typer, fastapi-users]
+        form: [fastapi-service, cli-typer, fastapi-users, discord-bot-pycord]
         python: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
@@ -99,15 +99,40 @@ jobs:
   # One run with every optional feature off, so profiles being default-on
   # never hides a form that stopped building without them.
   minimal:
-    name: fastapi-service (minimal)
+    name: ${{ matrix.form }} (minimal)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        form: [fastapi-service, discord-bot-pycord]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Templetry/.github/actions/setup-templetry@main
+      - name: Render
+        run: |
+          templetry render --template "./${{ matrix.form }}" --out "$RUNNER_TEMP/out" \
+            --set "project_name=Verify App" --set "python_version=3.13" --preset minimal
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install and test rendered output
+        working-directory: ${{ runner.temp }}/out
+        run: |
+          pip install -e .[dev]
+          pytest
+
+  # Music is the only feature that is off by default (it needs yt-dlp and
+  # ffmpeg on the host), so the default run never loads its cog. This one does.
+  full:
+    name: discord-bot-pycord (full)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: Templetry/.github/actions/setup-templetry@main
       - name: Render
         run: |
-          templetry render --template ./fastapi-service --out "$RUNNER_TEMP/out" \
-            --set "project_name=Verify App" --set "python_version=3.13" --preset minimal
+          templetry render --template ./discord-bot-pycord --out "$RUNNER_TEMP/out" \
+            --set "project_name=Verify App" --set "python_version=3.13" --preset full
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
