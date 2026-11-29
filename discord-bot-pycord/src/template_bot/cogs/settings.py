@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from .. import storage
+from .. import roles, storage
 
 
 class GuildSettings(commands.Cog):
@@ -32,6 +32,21 @@ class GuildSettings(commands.Cog):
     async def mod_log(self, ctx: discord.ApplicationContext, channel: discord.TextChannel) -> None:
         storage.set(ctx.guild.id, "mod_log_channel_id", channel.id)
         await ctx.respond(f"✅ Moderation actions will be logged in {channel.mention}.", ephemeral=True)
+
+    @settings_group.command(name="self_role_add", description="Let members give themselves a role with /role")
+    @commands.has_permissions(manage_guild=True)
+    async def self_role_add(self, ctx: discord.ApplicationContext, role: discord.Role) -> None:
+        reason = roles.add_self_role(ctx.guild.id, role)
+        if reason is not None:
+            await ctx.respond(f"❌ {reason}", ephemeral=True)
+            return
+        await ctx.respond(f"✅ Members can now give themselves **{role.name}** with `/role`.", ephemeral=True)
+
+    @settings_group.command(name="self_role_remove", description="Stop letting members give themselves a role")
+    @commands.has_permissions(manage_guild=True)
+    async def self_role_remove(self, ctx: discord.ApplicationContext, role: discord.Role) -> None:
+        removed = roles.remove_self_role(ctx.guild.id, role.id)
+        await ctx.respond("✅ Removed." if removed else "That role was not self-assignable.", ephemeral=True)
 
     @settings_group.command(name="show", description="Show the current configuration for this server")
     @commands.has_permissions(manage_guild=True)

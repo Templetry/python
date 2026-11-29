@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from .. import storage
+from .. import roles, storage
 
 
 class Welcome(commands.Cog):
@@ -28,11 +28,10 @@ class Welcome(commands.Cog):
             if role is not None:
                 await member.add_roles(role, reason="Auto-role on join")
 
-    @discord.slash_command(name="role", description="Give yourself a role by name")
-    async def role(self, ctx: discord.ApplicationContext, role_name: str) -> None:
-        role = discord.utils.get(ctx.guild.roles, name=role_name)
-        if role is None:
-            await ctx.respond(f"No role named '{role_name}' found.", ephemeral=True)
+    @discord.slash_command(name="role", description="Give yourself one of the roles an admin made self-assignable")
+    async def role(self, ctx: discord.ApplicationContext, role: discord.Role) -> None:
+        if not roles.is_self_assignable(ctx.guild.id, role):
+            await ctx.respond(f"**{role.name}** is not a self-assignable role.", ephemeral=True)
             return
         await ctx.author.add_roles(role, reason="Self-assigned via /role")
         await ctx.respond(f"✅ You now have the **{role.name}** role.", ephemeral=True)

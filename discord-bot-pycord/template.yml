@@ -34,7 +34,7 @@ identity:
 # what it's actually for. Everything below is a capability built on top of it.
 features:
   - key: settings
-    label: "/settings admin commands backed by per-guild storage (welcome channel, auto-role, mod-log channel)"
+    label: "/settings admin commands backed by per-guild storage (welcome channel, auto-role, mod-log channel, self-assignable roles)"
     default: true
     files: ["src/template_bot/cogs/settings.py"]
 
